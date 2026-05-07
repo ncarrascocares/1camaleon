@@ -1,0 +1,29 @@
+[
+  {
+    "id": "1",
+    "nombre": "Pulsera Miyuki Arcoíris",
+    "descripcion": "Pulsera tejida a mano con delicas Miyuki, cierre dorado",
+    "precio": 8500,
+    "stock": 5,
+    "categoria": "Pulseras Miyuki",
+    "imagen": "imagenes/ejemplo.jpg"
+  },
+  {
+    "id": "2",
+    "nombre": "Aretes Miyuki Flores",
+    "descripcion": "Aretes colgantes con diseño floral, hipoalergénicos",
+    "precio": 6500,
+    "stock": 3,
+    "categoria": "Aretes",
+    "imagen": ""
+  },
+  {
+    "id": "3",
+    "nombre": "Collar Miyuki Degradé",
+    "descripcion": "Collar tejido en degradé azul y morado",
+    "precio": 12000,
+    "stock": 0,
+    "categoria": "Collares",
+    "imagen": ""
+  }
+]

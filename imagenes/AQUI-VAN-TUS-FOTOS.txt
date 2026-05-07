@@ -1,0 +1,3 @@
+Este archivo indica que la carpeta /imagenes existe.
+Sube tus fotos de productos aquí directamente desde GitHub o desde el panel de admin.
+Formatos aceptados: .jpg, .jpeg, .png, .webp

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camaleón — Bisutería Artesanal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilos.css" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="brand-name">Camaleón</span>
+      <span class="brand-tag">bisutería artesanal</span>
+    </a>
+    <nav>
+      <a href="admin.html" class="nav-btn">⚙ Admin</a>
+    </nav>
+  </div>
+  <div class="navbar-line"></div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-deco">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    colección artesanal
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+  </div>
+  <h1 class="hero-title">Camaleón</h1>
+  <p class="hero-sub">Bisutería Miyuki &amp; joyas artesanales únicas</p>
+</section>
+
+<!-- FILTROS -->
+<div class="filtros-wrap">
+  <div class="search-box">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="buscar" class="search-input" placeholder="Buscar producto…" oninput="filtrar()" />
+  </div>
+  <div id="categorias" class="cats"></div>
+</div>
+
+<!-- GRID DE PRODUCTOS -->
+<main class="main">
+  <div id="grid" class="grid"></div>
+  <div id="vacio" class="vacio" style="display:none">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <p>No se encontraron productos</p>
+  </div>
+</main>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+  Camaleón — Bisutería Artesanal
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+</footer>
+
+<script src="config.js"></script>
+<script>
+  let productos = []
+  let categoriaActiva = 'Todas'
+
+  // Cargar productos desde GitHub
+  async function cargarProductos() {
+    try {
+      const url = `https://raw.githubusercontent.com/${CONFIG.githubUsuario}/${CONFIG.githubRepo}/main/productos.json?t=${Date.now()}`
+      const res = await fetch(url)
+      if (!res.ok) throw new Error('No se pudo cargar')
+      productos = await res.json()
+    } catch (e) {
+      // Si falla (ej: primera vez en local), carga vacío
+      productos = []
+    }
+    renderCategorias()
+    renderGrid()
+  }
+
+  function renderCategorias() {
+    const cats = ['Todas', ...new Set(productos.map(p => p.categoria).filter(Boolean))]
+    const el = document.getElementById('categorias')
+    el.innerHTML = cats.map(c =>
+      `<button class="cat-btn ${c === categoriaActiva ? 'cat-active' : ''}" onclick="setCategoria('${c}')">${c}</button>`
+    ).join('')
+  }
+
+  function setCategoria(cat) {
+    categoriaActiva = cat
+    renderCategorias()
+    renderGrid()
+  }
+
+  function filtrar() { renderGrid() }
+
+  function renderGrid() {
+    const buscar = document.getElementById('buscar').value.toLowerCase()
+    const filtrados = productos.filter(p => {
+      const coincideBusq = p.nombre.toLowerCase().includes(buscar) || (p.descripcion || '').toLowerCase().includes(buscar)
+      const coincideCat = categoriaActiva === 'Todas' || p.categoria === categoriaActiva
+      return coincideBusq && coincideCat
+    })
+
+    const grid = document.getElementById('grid')
+    const vacio = document.getElementById('vacio')
+
+    if (filtrados.length === 0) {
+      grid.innerHTML = ''
+      vacio.style.display = 'flex'
+      return
+    }
+    vacio.style.display = 'none'
+
+    grid.innerHTML = filtrados.map((p, i) => {
+      const sinStock = p.stock <= 0
+      const pocoStock = p.stock > 0 && p.stock <= 3
+      const imgUrl = p.imagen
+        ? `https://raw.githubusercontent.com/${CONFIG.githubUsuario}/${CONFIG.githubRepo}/main/${p.imagen}`
+        : ''
+
+      return `
+        <article class="card ${sinStock ? 'card-agotada' : ''}" style="animation-delay:${i*0.07}s">
+          ${sinStock ? '<span class="badge badge-agotada">Sin stock</span>' : ''}
+          ${pocoStock ? `<span class="badge badge-poco">¡Últimas ${p.stock}!</span>` : ''}
+
+          <div class="card-img-wrap">
+            ${imgUrl
+              ? `<img src="${imgUrl}" alt="${p.nombre}" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+              : ''
+            }
+            <div class="card-img-placeholder" style="${imgUrl ? 'display:none' : ''}">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            ${sinStock ? '<div class="card-overlay"></div>' : ''}
+          </div>
+
+          <div class="card-body">
+            ${p.categoria ? `<span class="card-cat">${p.categoria}</span>` : ''}
+            <h3 class="card-nombre">${p.nombre}</h3>
+            ${p.descripcion ? `<p class="card-desc">${p.descripcion}</p>` : ''}
+            <div class="card-footer">
+              <span class="card-precio">$${Number(p.precio).toLocaleString(CONFIG.locale)}</span>
+              <button
+                class="card-btn ${sinStock ? 'card-btn-agotada' : ''}"
+                onclick="${sinStock ? '' : `agregarCarrito('${p.id}')`}"
+                ${sinStock ? 'disabled' : ''}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                ${sinStock ? 'Sin stock' : 'Agregar'}
+              </button>
+            </div>
+          </div>
+        </article>`
+    }).join('')
+  }
+
+  function agregarCarrito(id) {
+    const p = productos.find(x => x.id === id)
+    if (!p || p.stock <= 0) return
+    mostrarToast(`✓ ${p.nombre} agregado al pedido`)
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast')
+    t.textContent = msg
+    t.classList.add('toast-show')
+    setTimeout(() => t.classList.remove('toast-show'), 3000)
+  }
+
+  cargarProductos()
+</script>
+</body>
+</html>
